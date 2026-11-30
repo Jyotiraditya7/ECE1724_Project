@@ -29,7 +29,7 @@ beforeEach(async () => {
 
 
 describe("GET /api/watches/:id/prices", () => {
-  it("returns the stock's prices since the watch was created, oldest first", async () => {
+  it("returns all of the stock's prices, including ones from before the watch was created, oldest first", async () => {
     const id = await createWatch("alice", "AAPL");
     await addSnapshot("AAPL", 101, 2);
     await addSnapshot("AAPL", 99, -1); // before the watch existed
@@ -39,6 +39,7 @@ describe("GET /api/watches/:id/prices", () => {
 
     expect(res.status).toBe(200);
     expect(res.body).toEqual([
+      { price: 99, timestamp: "2026-11-10T14:00:00.000Z" },
       { price: 100, timestamp: "2026-11-10T16:00:00.000Z" },
       { price: 101, timestamp: "2026-11-10T17:00:00.000Z" },
     ]);
@@ -76,7 +77,7 @@ describe("GET /api/watches/:id/prices", () => {
 });
 
 describe("GET /api/watches/:id/prices.csv", () => {
-  it("returns the same price history as CSV rows, oldest first", async () => {
+  it("returns the same price history as CSV rows, oldest first, including ones from before the watch was created", async () => {
     const id = await createWatch("alice", "AAPL");
     await addSnapshot("AAPL", 101.25, 2);
     await addSnapshot("AAPL", 99, -1); // before the watch existed
@@ -87,6 +88,7 @@ describe("GET /api/watches/:id/prices.csv", () => {
     expect(res.status).toBe(200);
     expect(res.text).toBe(
       "timestamp,price\n" +
+        "2026-11-10T14:00:00.000Z,99\n" +
         "2026-11-10T16:00:00.000Z,100\n" +
         "2026-11-10T17:00:00.000Z,101.25\n",
     );

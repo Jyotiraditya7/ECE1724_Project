@@ -123,7 +123,7 @@ registry.registerPath({
   method: "get",
   path: "/api/watches/{id}/prices",
   tags: ["Watches"],
-  summary: "Price history of the watch's stock since the watch was created",
+  summary: "Price history of the watch's stock, including prices from before the watch was created",
   request: { params: idParams },
   responses: {
     200: { description: "Price points, oldest first", content: json(z.array(PricePoint)) },

@@ -231,10 +231,14 @@ watchesRouter.get("/:id/logo", async (req, res) => {
   res.send(objectData.body);
 });
 
-/** The watch's stock prices since the watch was created, oldest first. */
-function findPriceHistory(watch: { stockId: number; createdAt: Date }) {
+/**
+ * Every stored price for the watch's stock, oldest first. This includes prices
+ * from before the watch was created, which exist when the stock was already
+ * being polled for another watch.
+ */
+function findPriceHistory(watch: { stockId: number }) {
   return prisma.priceSnapshot.findMany({
-    where: { stockId: watch.stockId, timestamp: { gte: watch.createdAt } },
+    where: { stockId: watch.stockId },
     orderBy: { timestamp: "asc" },
     select: { price: true, timestamp: true },
   });
