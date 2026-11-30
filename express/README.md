@@ -70,7 +70,7 @@ Interactive docs: `/api/docs` (Swagger UI); raw spec: `/api/openapi.json`.
 | GET | `/api/watches/:id` | One watch |
 | PATCH | `/api/watches/:id` | Edit purchase price / thresholds (clears notification status) |
 | DELETE | `/api/watches/:id` | Delete a watch |
-| GET | `/api/watches/:id/prices` | Price history since the watch was created, oldest first |
+| GET | `/api/watches/:id/prices` | All stored prices for the watch's stock, oldest first, including ones from before the watch was created |
 | GET | `/api/watches/:id/prices.csv` | The same history as a CSV download (`timestamp,price`) |
 | GET | `/api/watches/portfolio.json` | All of the user's watches as a portfolio file download |
 | POST | `/api/watches/portfolio/import` | Add the watches from a portfolio file |
