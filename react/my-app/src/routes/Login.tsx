@@ -1,6 +1,6 @@
 // This component serves as the login page. Users can sign into their dashboard, or create a new account
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import LoginForm from "../components/LoginForm";
 import type { LoginFormData } from "../types";
 import { authClient } from "../lib/auth-client";
@@ -15,9 +15,26 @@ import Banner from "../components/Banner";
 
 export default function Login() {
 	const navigate = useNavigate();
-        const { refetch } = authClient.useSession();
+        const { data: session, isPending, refetch } = authClient.useSession();
 	const [createNew, setCreateNew] = useState(false);	// Is the user logging in, or creating a new account?
 	const [message, setMessage] = useState<string | null>(null);
+
+	// Skip the login page when already signed in. The cached session can be stale
+	// right after logout, so confirm it with the server before leaving the page.
+	useEffect(() => {
+		if (isPending || !session) return;
+
+		let cancelled = false;
+		authClient.getSession().then(({ data }) => {
+			if (!cancelled && data) {
+				navigate(`/users/${data.user.id}`, { replace: true });
+			}
+		});
+
+		return () => {
+			cancelled = true;
+		};
+	}, [isPending, session, navigate]);
 
 	async function handleLogin(form: LoginFormData) {
         if (createNew && form.username.trim().length === 0) {
