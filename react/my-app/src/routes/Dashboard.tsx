@@ -8,12 +8,14 @@ import { ButtonGroup } from "../components/ui/button-group";
 import { Button } from "../components/ui/button";
 import { pageContainerClass, errorMsgClass, msgClass, buttonClass, h2Class, errStatusMsgClass, statusMsgClass } from "../lib/ui";
 import { authClient } from "../lib/auth-client";
+import useSSE from "../lib/useSSE";
 
 export default function Dashboard() {
 	const params = useParams();
 	const navigate = useNavigate();
-    const fileInputRef = useRef<HTMLInputElement | null>(null);
-    const { data: session, isPending } = authClient.useSession();
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const { data: session, isPending } = authClient.useSession();
+	const { sse_data, sse_error } = useSSE('/api/alerts/stream');
 
 	useEffect(() => {
 		if (isPending || session) return;
@@ -29,7 +31,7 @@ export default function Dashboard() {
 			cancelled = true;
 		};
 	}, [isPending, session, navigate]);
-	
+
 	const [watches, setWatches] = useState<Watch[]>([]);
 	const [loading, setLoading] = useState(true);
 	const [loadError, setLoadError] = useState(false);
@@ -66,35 +68,26 @@ export default function Dashboard() {
 			loadWatches();
 	}, [isPending, session]);
 
-	// Live update watches every 10 seconds
+	// Live update watches upon SSE Update
 	useEffect(() => {
 		if (isPending || !session) return;
-		async function loadWatches() {
+		async function sse_update() {
 			if (locked) return;
 			try {
 				// Lock form submission while reading
 				setLocked(true);
-				const response = await fetch("/api/watches");
-
-				if (!response.ok) {
-					throw new Error("Error loading watches");
+				console.log(sse_data);
+				if (sse_data) {
+					setWatches(sse_data);
 				}
-				const data = await response.json();
-				setWatches(data);
 			} catch {
 				setStatusMsg("Error updating watches");
 			} finally {
 				setLocked(false);
 			}
 		}
-
-		const intervalId = setInterval(() => {
-			loadWatches();
-		}, 10000);
-		return () => {
-			clearInterval(intervalId);
-		};
-	}, [isPending, session, locked, watches]);
+		sse_update();
+	}, [isPending, session, locked, watches, sse_data]);
 
 	async function handleLogout() {
 			await authClient.signOut();
