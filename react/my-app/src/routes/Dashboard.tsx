@@ -1,6 +1,7 @@
 import WatchCard from "../components/WatchCard";
 import WatchForm from "../components/WatchForm";
 import Banner from "../components/Banner";
+import AlertPopups from "../components/AlertPopups";
 import { useNavigate, useParams } from "react-router";
 import { useEffect, useRef, useState } from "react";
 import type { Watch, WatchPayload} from "../types";
@@ -13,9 +14,11 @@ import useSSE from "../lib/useSSE";
 export default function Dashboard() {
 	const params = useParams();
 	const navigate = useNavigate();
-  const fileInputRef = useRef<HTMLInputElement | null>(null);
-  const { data: session, isPending } = authClient.useSession();
-	const { sse_data, sse_error } = useSSE('/api/alerts/stream');
+	const fileInputRef = useRef<HTMLInputElement | null>(null);
+	const { data: session, isPending } = authClient.useSession();
+	// Gain/loss alerts pushed by the server. Prices still come from the 10 second update below,
+	// since the stream only sends an event when a threshold is crossed.
+	const { alerts, dismissAlert } = useSSE('/api/alerts/stream', !!session);
 
 	useEffect(() => {
 		if (isPending || session) return;
@@ -68,26 +71,35 @@ export default function Dashboard() {
 			loadWatches();
 	}, [isPending, session]);
 
-	// Live update watches upon SSE Update
+	// Live update watches every 10 seconds
 	useEffect(() => {
 		if (isPending || !session) return;
-		async function sse_update() {
+		async function loadWatches() {
 			if (locked) return;
 			try {
 				// Lock form submission while reading
 				setLocked(true);
-				console.log(sse_data);
-				if (sse_data) {
-					setWatches(sse_data);
+				const response = await fetch("/api/watches");
+
+				if (!response.ok) {
+					throw new Error("Error loading watches");
 				}
+				const data = await response.json();
+				setWatches(data);
 			} catch {
 				setStatusMsg("Error updating watches");
 			} finally {
 				setLocked(false);
 			}
 		}
-		sse_update();
-	}, [isPending, session, locked, watches, sse_data]);
+
+		const intervalId = setInterval(() => {
+			loadWatches();
+		}, 10000);
+		return () => {
+			clearInterval(intervalId);
+		};
+	}, [isPending, session, locked, watches]);
 
 	async function handleLogout() {
 			await authClient.signOut();
@@ -207,6 +219,8 @@ export default function Dashboard() {
 	return (
 		<div className={pageContainerClass}>
 			<Banner/>
+			{/*Live alert pop-ups*/}
+			<AlertPopups alerts={alerts} onDismiss={dismissAlert} />
 			<div className='flex-col justify-items-center lg:w-2/3 w-full px-5 py-3 space-y-6 border-3 rounded-lg bg-blue-200  border-cyan-900 '>
 				<h2 className={h2Class}>{`Welcome Back ${session?.user.name ?? ""}`}</h2>
 				{/*Non-Dismissable Status/Error messages + WatchCard list*/}
