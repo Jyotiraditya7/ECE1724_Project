@@ -7,7 +7,7 @@ Needs [Node.js](http://Node.js) 22+
 Make sure the backend express server and the appropriate Docker environment (with the PostgreSQL database) is already running
 
 ‘’’  
-cd react/my-app  
+cd react 
 npm install  
 npm run dev  
 ‘’’
@@ -153,4 +153,4 @@ Global CSS file. Mostly leftovers from previous iterations, but still used to se
 Contains Tailwind CSS styling strings that are often re-used across different components. 
 
 src/lib/useSSE.ts  
-Custom hook to connect frontend to backend’s SSE stream for live alerts. 
+Custom hook to connect frontend to backend’s SSE stream for live alerts.
