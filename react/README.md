@@ -6,11 +6,11 @@ Needs [Node.js](http://Node.js) 22+
 
 Make sure the backend express server and the appropriate Docker environment (with the PostgreSQL database) is already running
 
-‘’’  
+```  
 cd react 
 npm install  
 npm run dev  
-‘’’
+```
 
 The frontend will now be accessible by navigating to [http\://localhost:5173/](http://localhost:5173/) in a browser of your choosing.
 
